@@ -1,6 +1,5 @@
 // 시험 결과 확인 도구: 커서가 있는 편집기의 모델과 DOM 상태를 한 번에 읽는다.
-// 사용: Claude in Chrome의 javascript_tool에 이 파일 내용을 그대로 실행한다. 시험 입력을 보낸 뒤 편집기에 포커스가 있어야 한다.
-// 통과 조건: model과 dom이 같고 기대값과 같다. modelCaret과 domCaret(줄 번호, 오프셋)이 같다.
+// 실행 절차: docs/attempts.md의 "시험 방법"을 따른다.
 (() => {
   const root = document.activeElement.closest('[data-slate-editor]');
   if (!root) return 'ERROR: 포커스가 편집기에 없음';
