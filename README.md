@@ -9,7 +9,7 @@ GitBook 편집기에서 한글 IME로 입력할 때 스페이스·줄바꿈이 �
 | 본문 | 줄 중간·앞쪽에서 스페이스·Enter가 사라지거나("바 사 " → "바사 ") 글자가 엉뚱한 위치에 들어감 |
 | 코멘트 입력창 | 입력 후 커서를 앞으로 옮겨 추가 입력하면 글자가 낱자로 깨지고("요" → "ㅛ") 순서가 뒤섞임 |
 
-원인은 GitBook 편집기(구버전 Slate)입니다. 확장 프로그램·맞춤법 검사·IME 버전·브라우저를 바꿔도 해결되지 않습니다. 근거는 [docs/attempts.md](docs/attempts.md)에 있습니다.
+원인은 GitBook 편집기(구버전 Slate)입니다. 확장 프로그램·맞춤법 검사·IME 버전·브라우저를 바꿔도 해결되지 않습니다. 근거는 [원인 분석](docs/attempts.md#확인한-원인)에 있습니다.
 
 아래는 같은 키 입력(실제 한글 IME 입력)의 결과입니다.
 
@@ -32,14 +32,13 @@ GitBook 편집기에서 한글 IME로 입력할 때 스페이스·줄바꿈이 �
 ## 설치
 
 1. 유저스크립트 관리자 Tampermonkey를 설치합니다: [Chrome](https://chromewebstore.google.com/detail/dhdgffkkebhmkfjojejmpbldmpobfkfo) · [Firefox](https://addons.mozilla.org/firefox/addon/tampermonkey/)
-2. **Chrome만**: `chrome://extensions`에서 Tampermonkey의 "세부정보"를 열고 "사용자 스크립트 허용"을 켭니다. 꺼져 있으면 스크립트가 실행되지 않습니다. ([안내](https://www.tampermonkey.net/faq.php?q=Q209))
+2. **Chrome 138 이상**에서는 `chrome://extensions`에서 Tampermonkey의 "세부정보"를 열고 "사용자 스크립트 허용"을 켭니다. 이전 Chrome에서는 확장 프로그램 페이지의 "개발자 모드"를 켭니다. ([Tampermonkey 권한 안내](https://www.tampermonkey.net/faq.php?q=Q209))
 3. **[설치하기](https://raw.githubusercontent.com/yimsemin/gitbook-hangul-ime-fix/main/gitbook-hangul-ime-fix.user.js)**를 열고 Tampermonkey 화면에서 "설치"를 누릅니다.
 4. GitBook 편집기 탭을 새로 고칩니다. 입력기는 평소처럼 한글로 씁니다.
 
 ## 업데이트
 
-- 자동: 위 링크로 설치하면 Tampermonkey가 하루 한 번 최신 버전을 확인해 업데이트합니다.
-- 바로 받기: Tampermonkey 대시보드에서 이 스크립트를 열고 "업데이트 확인"을 누릅니다. 새 버전이 올라온 뒤 반영까지 몇 분 걸릴 수 있습니다.
+Tampermonkey는 설정된 주기에 따라 새 버전을 확인합니다. 자동 설치 여부는 Tampermonkey 설정에서 관리할 수 있습니다. ([Tampermonkey 변경 내역](https://www.tampermonkey.net/changelog.php))
 
 ## 동작 방식
 
@@ -66,11 +65,11 @@ OS 한글 IME는 그대로 두고, 페이지에서 편집기 객체를 찾아 �
 | 3 | 본문, 조합 중 방향키·Home·클릭으로 커서 이동 | 조합 글자가 깨지지 않고 이동한 위치에 이어서 입력됨 | 통과 |
 | 4 | 코멘트 입력창, 입력 후 커서를 앞으로 옮겨 추가 입력 | 새 글자가 커서 위치에 순서대로 들어감 | 통과 |
 
-시험 방법은 [docs/attempts.md](docs/attempts.md)에 있습니다.
+재현하려면 [시험 방법](docs/attempts.md#시험-방법)을 따르세요.
 
 ## 문제 신고
 
-동작이 깨졌거나 다른 환경에서 증상이 나타나면 [Issues](https://github.com/yimsemin/gitbook-hangul-ime-fix/issues)에 사용 환경(운영체제, 브라우저, 한글 입력기)과 증상을 적어 주세요.
+동작이 깨졌거나 다른 환경에서 증상이 나타나면 [Issues](https://github.com/yimsemin/gitbook-hangul-ime-fix/issues)에서 "문제 신고" 양식을 작성해 주세요.
 
 ## 저장소 구성
 

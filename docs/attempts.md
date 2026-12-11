@@ -1,19 +1,25 @@
 # 시도 기록
 
-GitBook 편집기에서 한글 IME 입력이 깨지는 문제의 원인, 우회 시도별 결과, 시험 방법, 배포 절차입니다. 같은 시험을 반복하지 않도록 남깁니다. 현재 유저스크립트는 시도 6이며 아래 시험 시나리오를 모두 통과합니다.
+GitBook 편집기에서 한글 IME 입력이 깨지는 문제의 원인, 우회 시도별 결과, 시험 방법, 배포 절차입니다. 유저스크립트는 시도 6의 보정을 사용합니다.
 
 ## 환경
 
-- Windows 11, Chrome(최신), Microsoft 한글 IME, Tampermonkey.
-- 시험 대상: GitBook 변경 요청(초안) 안의 시험 전용 페이지 "IMETEST". 발행·병합하지 않습니다. 이전 시험의 글자가 남은 페이지는 쓰지 않습니다.
+- Windows 11, Chrome, Microsoft 한글 IME, Tampermonkey.
+- 제작자의 GitBook 시험용 변경 요청(초안) 안에 있는 시험 전용 페이지 "IMETEST"에서만 시험합니다. 발행·병합하지 않습니다. 이전 시험의 글자가 남은 페이지는 쓰지 않습니다.
 
 ## 시험 방법
 
 사람의 입력 경로를 재현하려면 실제 IME를 거쳐야 합니다. 확장이 `insertText` 이벤트로 완성된 글자를 넣는 방식은 증상이 나타나지 않아 검증에 쓸 수 없습니다.
 
 - 키 입력 도구: [tools/ime-send-keys.ps1](../tools/ime-send-keys.ps1)이 Windows `keybd_event`로 Chrome 창에 가상 키를 보냅니다. 두벌식 자판 영문 키(`r`=ㄱ, `k`=ㅏ)를 보내면 IME가 `insertCompositionText` 이벤트를 만들어 냅니다.
-- 스크립트 적용: 시험 탭을 새로 고친 뒤 Claude in Chrome의 `javascript_tool`로 유저스크립트 본문을 그대로 실행했습니다. 대조군은 새로 고친 직후 스크립트 없이 실행했습니다.
-- 결과 확인: [tools/slate-state.js](../tools/slate-state.js)를 `javascript_tool`로 실행해 편집기 모델 줄, DOM 줄, 두 커서 위치를 함께 읽습니다. 모델과 DOM이 같고 기대값과 같으며 두 커서가 같아야 통과입니다.
+- 대조군은 Tampermonkey에서 프로젝트 스크립트를 끈 뒤 시험 탭을 새로 고쳐 실행합니다. 비교 시험은 작업본의 [유저스크립트](../gitbook-hangul-ime-fix.user.js)를 Tampermonkey에 저장하고 활성화한 뒤 시험 탭을 새로 고쳐 실행합니다. 활성화된 사본이 하나인지 확인합니다.
+- 결과는 편집기에 커서를 둔 상태에서 Chrome DevTools의 Console에서 [tools/slate-state.js](../tools/slate-state.js)를 실행해 확인합니다. `model`과 `dom`이 각각 기대값과 같고 `modelCaret`과 `domCaret`이 같으면 통과입니다.
+
+시험 페이지의 입력 위치에 커서를 둡니다. 저장소 루트에서 PowerShell을 열고 `-Title`에는 시험 창에만 일치하는 제목 패턴을, `-Keys`에는 아래 표의 키를 지정합니다.
+
+```powershell
+./tools/ime-send-keys.ps1 -Title '*IMETEST - GitBook*' -Keys 'rksk ekfk akqk{HOME}{RIGHT}{RIGHT}{RIGHT}qk tk '
+```
 
 | 위치 | 보낸 키 | 기대 결과 |
 |---|---|---|
@@ -24,10 +30,10 @@ GitBook 편집기에서 한글 IME 입력이 깨지는 문제의 원인, 우회 
 본문 시나리오에는 줄 끝 입력, 줄 중간 스페이스, 조합 중 `Home`, 조합 직후 Enter가 들어 있습니다. 코멘트 입력창에서는 Enter를 보내지 않습니다(제출될 수 있음).
 
 주의할 점
-- 키는 대상 창의 활성 탭으로 갑니다. 시험 탭이 사용자 창의 백그라운드 탭이면 사용자의 탭에 입력됩니다. 시험 탭(Claude 탭 그룹)을 별도 창으로 옮기고, 보내기 전에 Chrome 창 제목 목록에서 시험 페이지 제목이 1개인지 확인합니다. 도구도 창 제목이 정확히 1개일 때만 보냅니다. 시험 중에는 사용자가 그 창을 쓰지 않아야 합니다.
+- 키는 대상 창의 활성 탭으로 갑니다. 시험 탭이 사용자 창의 백그라운드 탭이면 사용자의 탭에 입력됩니다. 시험 탭을 별도 창으로 옮기고, 보내기 전에 시험 페이지 제목과 일치하는 Chrome 창이 하나인지 확인합니다. 도구도 창 제목이 정확히 1개일 때만 보냅니다. 시험 중에는 사용자가 그 창을 쓰지 않아야 합니다.
 - `keybd_event`에 스캔 코드를 주지 않으면 `KeyboardEvent.code`가 빈 값입니다. 현재 도구는 `MapVirtualKey`로 스캔 코드를 채웁니다. `{HOME}` `{END}`는 `code`가 `Numpad7` `Numpad1`로 보입니다(확장 키 플래그 없음).
 - `{HANGUL}`(VK_HANGUL)은 IME 한/영 상태를 전환합니다. 두 번 보내면 원래 상태로 돌아옵니다.
-- 설치한 스크립트가 페이지에 적용됐는지는 페이지에서 `String(Object.getOwnPropertyDescriptor(Node.prototype, 'nodeValue').set).includes('composing')`가 `true`인지로 확인합니다. Tampermonkey의 "사용자 스크립트 허용"이 꺼져 있으면 `false`입니다.
+- 설치한 스크립트가 페이지에 적용됐는지는 페이지에서 `String(Object.getOwnPropertyDescriptor(Node.prototype, 'nodeValue').set).includes('composing')`가 `true`인지로 확인합니다.
 - 코멘트 입력창의 내용은 초안으로 남아 새로 고쳐도 유지됩니다. 블록 옆 `draft` 표시를 눌러 열고 `Ctrl+A`, `Backspace`로 비운 뒤 모델 텍스트가 빈 문자열인지 확인하고 시작합니다. 이전 시험으로 모델과 DOM이 어긋난 상태에서 시작하면 결과를 판정할 수 없습니다.
 
 ## 확인한 원인
@@ -74,6 +80,5 @@ GitBook 편집기에서 한글 IME 입력이 깨지는 문제의 원인, 우회 
 ## 배포와 버전
 
 - 배포는 `main`의 [gitbook-hangul-ime-fix.user.js](../gitbook-hangul-ime-fix.user.js) 파일 자체입니다. 헤더의 `@updateURL`·`@downloadURL`이 이 파일을 가리킵니다.
-- `main`에 병합한 변경은 곧바로 설치한 모든 사용자에게 업데이트로 전달됩니다. 사용자에게 보낼 변경은 `@version`을 올려야 업데이트가 감지됩니다.
-- 병합 전에 위 시험 방법으로 [README](../README.md)의 성공 기준을 다시 확인합니다.
-- Tampermonkey에 설치한 상태는 사용자가 직접 입력해 확인했습니다.
+- 사용자에게 새 버전을 배포할 때는 `@version`을 올립니다. Tampermonkey는 다음 업데이트 확인 때 설치된 버전보다 높은 버전을 감지합니다.
+- 병합 전에 위 시험 방법으로 [README의 성공 기준](../README.md#성공-기준과-결과)을 다시 확인합니다.
